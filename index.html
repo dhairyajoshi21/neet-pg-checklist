@@ -2,8 +2,18 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F0FF" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NEET PG Tracker" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <title>NEET PG Study Checklist</title>
+  <!-- Cute Pastel Stethoscope & Checklist Favicon / Apple Touch Icon -->
+  <link id="appFavicon" rel="icon" type="image/svg+xml" href="" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" href="" />
+  <!-- Dynamic Web App Manifest placeholder (populated via Blob URL) -->
+  <link id="appManifest" rel="manifest" href="" />
   <!-- Load Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Load Plus Jakarta Sans & Inter Google Fonts -->
@@ -18,6 +28,10 @@
       background-color: #FCF9F4;
       color: #2D2A3E;
       -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
     }
 
     /* Smooth accordion animation for subject cards */
@@ -117,6 +131,10 @@
 
       <!-- Global Quick Actions -->
       <div class="flex flex-wrap items-center gap-2">
+        <button id="installAppBtn" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-[#8B5CF6] to-[#A78BFA] hover:from-[#7C3AED] hover:to-[#8B5CF6] text-white shadow-sm text-xs font-semibold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v12m0 0l-4-4m4 4l4-4M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1"/></svg>
+          Add to Home Screen
+        </button>
         <button id="expandAllBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 text-[#4A4460] border border-purple-100 shadow-sm text-xs font-semibold transition flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-purple-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
           Expand All
@@ -245,6 +263,74 @@
           Yes, Reset
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Install / Add to Home Screen Instructions Modal -->
+  <div id="installModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D2A3E]/40 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-purple-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-[#EEFAF5] border border-[#C9EEDF] flex items-center justify-center text-xl shadow-sm">
+            📱
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-[#2D2A3E]">Install on Android</h3>
+            <p class="text-xs text-[#6B6680]">Add NEET PG Tracker to your Home Screen</p>
+          </div>
+        </div>
+        <button id="installModalCloseBtn" class="p-2 rounded-xl text-[#9B95B0] hover:bg-purple-50 hover:text-[#4A4460] transition" aria-label="Close modal">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Dynamic Status Notice -->
+      <div id="pwaStatusNotice" class="mb-3 p-3 rounded-2xl bg-[#FFF4EE] border border-[#FFDAC7] text-xs text-[#8A3B12] leading-relaxed">
+        Checking browser install support...
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-[#4A4460]">
+        <!-- Android Chrome Direct Instructions (Primary) -->
+        <div class="p-4 rounded-2xl bg-[#EEFAF5] border border-[#C9EEDF]">
+          <div class="font-bold text-[#0F6E4E] mb-2 flex items-center gap-2">
+            <span>🤖</span> Android (Google Chrome)
+          </div>
+          <ol class="list-decimal list-inside space-y-1.5 leading-relaxed">
+            <li>Open this page in <span class="font-semibold text-[#2D2A3E]">Chrome</span> on your Android phone.</li>
+            <li>Tap the <span class="font-semibold text-[#2D2A3E]">three-dot menu</span> <span class="inline-block px-1.5 py-0.5 rounded bg-white border border-emerald-200 text-[11px] font-bold">⋮</span> in the top-right corner.</li>
+            <li>Tap <span class="font-semibold text-[#2D2A3E]">"Add to Home screen"</span> (or <span class="font-semibold text-[#2D2A3E]">"Install app"</span>).</li>
+            <li>Tap <span class="font-semibold text-[#2D2A3E]">"Install"</span> or <span class="font-semibold text-[#2D2A3E]">"Add"</span> to place the icon on your home screen.</li>
+          </ol>
+        </div>
+
+        <!-- Hosting Tip for Preview / Local File Users -->
+        <div class="p-4 rounded-2xl bg-[#EEF7FF] border border-[#CCE5FF]">
+          <div class="font-bold text-[#1D56A3] mb-1.5 flex items-center gap-2">
+            <span>🌐</span> Viewing in a preview or local file?
+          </div>
+          <p class="text-xs leading-relaxed text-[#355A8A] mb-3">
+            Android Chrome only shows "Add to Home screen" for live <span class="font-semibold">https://</span> links (not local files or embedded previews). Download this file and drag-and-drop it onto a free host like <span class="font-semibold">Netlify Drop</span> or <span class="font-semibold">GitHub Pages</span> to get your personal link in seconds.
+          </p>
+          <button id="downloadHtmlBtn" class="w-full py-2 px-3 rounded-xl bg-white hover:bg-[#F5FAFF] text-[#1D56A3] border border-[#B8DAFF] text-xs font-bold shadow-sm transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"/></svg>
+            Download neet_pg_checklist.html
+          </button>
+        </div>
+
+        <!-- iOS Safari Instructions (Secondary) -->
+        <div class="p-3.5 rounded-2xl bg-[#F6F2FF] border border-[#E4D8FF]">
+          <div class="font-bold text-[#5B3FA8] mb-1.5 flex items-center gap-2 text-xs">
+            <span>🍎</span> Using iPhone / iPad instead?
+          </div>
+          <p class="text-xs leading-relaxed">
+            In Safari, tap <span class="font-semibold text-[#2D2A3E]">Share (↑)</span> → <span class="font-semibold text-[#2D2A3E]">Add to Home Screen</span> → <span class="font-semibold text-[#2D2A3E]">Add</span>.
+          </p>
+        </div>
+      </div>
+
+      <button id="installModalDoneBtn" class="mt-4 w-full py-2.5 rounded-2xl bg-[#8B5CF6] hover:bg-[#7C3AED] text-white text-sm font-semibold shadow-sm transition">
+        Got it!
+      </button>
     </div>
   </div>
 
@@ -948,6 +1034,217 @@
     document.getElementById('confirmModal').addEventListener('click', (e) => {
       if (e.target.id === 'confirmModal') closeConfirmModal();
     });
+
+    // =========================================================================
+    // PWA & Home-Screen Shortcut Setup (Manifest, Icons, Service Worker, UI)
+    // =========================================================================
+    (function setupPWA() {
+      // Cute pastel stethoscope + checklist inline SVG icon
+      const appIconSvg = `
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <defs>
+            <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#EDE4FF"/>
+              <stop offset="50%" stop-color="#FFE4EC"/>
+              <stop offset="100%" stop-color="#E1F7EE"/>
+            </linearGradient>
+          </defs>
+          <rect width="512" height="512" rx="120" fill="url(#bg)"/>
+          <!-- Pastel Clipboard Card -->
+          <rect x="116" y="106" width="280" height="320" rx="44" fill="#FFFFFF" stroke="#D8CBE8" stroke-width="10"/>
+          <!-- Clipboard Clip -->
+          <rect x="196" y="76" width="120" height="52" rx="22" fill="#8B5CF6"/>
+          <circle cx="256" cy="102" r="10" fill="#EDE4FF"/>
+          <!-- Checklist Rows -->
+          <rect x="158" y="180" width="44" height="44" rx="14" fill="#10B981"/>
+          <path d="M170 202l8 8 15-16" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="224" y="190" width="130" height="24" rx="12" fill="#E4D8FF"/>
+
+          <rect x="158" y="250" width="44" height="44" rx="14" fill="#EC4899"/>
+          <path d="M170 272l8 8 15-16" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="224" y="260" width="110" height="24" rx="12" fill="#FFD6E4"/>
+
+          <rect x="158" y="320" width="44" height="44" rx="14" fill="#FFFFFF" stroke="#93C5FD" stroke-width="7"/>
+          <rect x="224" y="330" width="124" height="24" rx="12" fill="#DCEEFF"/>
+        </svg>
+      `.trim();
+
+      const encodedIcon = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(appIconSvg);
+
+      // Set favicon & iOS apple-touch-icon
+      const faviconEl = document.getElementById('appFavicon');
+      const appleIconEl = document.getElementById('appleTouchIcon');
+      if (faviconEl) faviconEl.href = encodedIcon;
+      if (appleIconEl) appleIconEl.href = encodedIcon;
+
+      // Render crisp PNG icons via Canvas (Android Chrome requires PNG icons for PWA install)
+      function svgToPngDataUrl(svgDataUrl, size) {
+        return new Promise((resolve) => {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const canvas = document.createElement('canvas');
+              canvas.width = size;
+              canvas.height = size;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, size, size);
+              resolve(canvas.toDataURL('image/png'));
+            } catch (e) {
+              resolve(svgDataUrl);
+            }
+          };
+          img.onerror = () => resolve(svgDataUrl);
+          img.src = svgDataUrl;
+        });
+      }
+
+      // Dynamically generate & inject manifest.json with Android-compatible PNG icons
+      Promise.all([
+        svgToPngDataUrl(encodedIcon, 192),
+        svgToPngDataUrl(encodedIcon, 512)
+      ]).then(([png192, png512]) => {
+        try {
+          if (appleIconEl && png192.startsWith('data:image/png')) {
+            appleIconEl.href = png192;
+          }
+          const manifest = {
+            id: './neet-pg-checklist',
+            name: 'NEET PG Study Checklist',
+            short_name: 'NEET PG',
+            description: 'Pastel subject & topic progress tracker for NEET PG preparation.',
+            start_url: location.href.split('#')[0],
+            scope: './',
+            display: 'standalone',
+            orientation: 'portrait',
+            background_color: '#FCF9F4',
+            theme_color: '#F5F0FF',
+            icons: [
+              { src: png192, sizes: '192x192', type: 'image/png', purpose: 'any' },
+              { src: png512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+            ]
+          };
+          const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+          const manifestURL = URL.createObjectURL(manifestBlob);
+          const manifestLink = document.getElementById('appManifest');
+          if (manifestLink) manifestLink.href = manifestURL;
+        } catch (err) {
+          console.warn('Manifest injection skipped:', err);
+        }
+      });
+
+      // Install Button, Environment Detection & Modal Logic
+      const installBtn = document.getElementById('installAppBtn');
+      const installModal = document.getElementById('installModal');
+      const statusNotice = document.getElementById('pwaStatusNotice');
+      const downloadHtmlBtn = document.getElementById('downloadHtmlBtn');
+      const closeModal = () => installModal.classList.add('hidden');
+      const openModal = () => {
+        updateStatusNotice();
+        installModal.classList.remove('hidden');
+      };
+
+      let deferredPrompt = null;
+
+      // Detect if running inside an embedded preview iframe or local file
+      const isInIframe = (() => {
+        try { return window.self !== window.top; } catch (e) { return true; }
+      })();
+      const isLocalFile = location.protocol === 'file:';
+
+      function updateStatusNotice() {
+        if (!statusNotice) return;
+        if (deferredPrompt) {
+          statusNotice.className = 'mb-3 p-3 rounded-2xl bg-[#EEFAF5] border border-[#C9EEDF] text-xs text-[#0F6E4E] leading-relaxed font-medium';
+          statusNotice.textContent = '✅ Ready for one-tap install! Tap "Add to Home Screen" again or use Chrome’s menu below.';
+        } else if (isInIframe || isLocalFile) {
+          statusNotice.className = 'mb-3 p-3 rounded-2xl bg-[#FFF4EE] border border-[#FFDAC7] text-xs text-[#8A3B12] leading-relaxed';
+          statusNotice.innerHTML = '<strong>Note:</strong> You are viewing this inside a preview or local file. To install it as an Android home-screen app, download the HTML file below and host it on a free HTTPS link (like Netlify Drop).';
+        } else {
+          statusNotice.className = 'mb-3 p-3 rounded-2xl bg-[#F6F2FF] border border-[#E4D8FF] text-xs text-[#5B3FA8] leading-relaxed';
+          statusNotice.innerHTML = '<strong>Tip:</strong> In Android Chrome, tap the <strong>⋮</strong> menu in the top-right corner and select <strong>"Add to Home screen"</strong>.';
+        }
+      }
+
+      // Hide button if already running as an installed standalone app
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+
+      if (isStandalone && installBtn) {
+        installBtn.classList.add('hidden');
+      }
+
+      // Capture native install prompt on Android Chrome / Desktop Chrome
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (installBtn && !isStandalone) {
+          installBtn.classList.remove('hidden');
+        }
+        updateStatusNotice();
+      });
+
+      // Hide button once app is installed
+      window.addEventListener('appinstalled', () => {
+        deferredPrompt = null;
+        if (installBtn) installBtn.classList.add('hidden');
+        closeModal();
+      });
+
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (deferredPrompt) {
+            try {
+              deferredPrompt.prompt();
+              const { outcome } = await deferredPrompt.userChoice;
+              deferredPrompt = null;
+              if (outcome === 'accepted') {
+                installBtn.classList.add('hidden');
+              }
+            } catch (err) {
+              openModal();
+            }
+          } else {
+            openModal();
+          }
+        });
+      }
+
+      // One-tap Download of the standalone HTML file for easy hosting
+      if (downloadHtmlBtn) {
+        downloadHtmlBtn.addEventListener('click', () => {
+          try {
+            const docClone = document.documentElement.cloneNode(true);
+            // Reset dynamic modals/toasts before saving
+            const modalEl = docClone.querySelector('#installModal');
+            if (modalEl) modalEl.classList.add('hidden');
+            const confirmEl = docClone.querySelector('#confirmModal');
+            if (confirmEl) confirmEl.classList.add('hidden');
+            const toastEl = docClone.querySelector('#undoToast');
+            if (toastEl) toastEl.classList.add('hidden');
+
+            const htmlContent = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'neet_pg_checklist.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+          } catch (err) {
+            console.warn('Could not trigger HTML download:', err);
+          }
+        });
+      }
+
+      document.getElementById('installModalCloseBtn').addEventListener('click', closeModal);
+      document.getElementById('installModalDoneBtn').addEventListener('click', closeModal);
+      installModal.addEventListener('click', (e) => {
+        if (e.target.id === 'installModal') closeModal();
+      });
+    })();
 
     // Initial render
     render();
