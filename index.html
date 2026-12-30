@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEET PG Study Checklist</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Plus Jakarta Sans & Inter Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Custom font setup and smooth warm-cream background */
+    body {
+      font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      background-color: #FCF9F4;
+      color: #2D2A3E;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth accordion animation for subject cards */
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+    .accordion-content.open {
+      grid-template-rows: 1fr;
+    }
+    .accordion-inner {
+      overflow: hidden;
+    }
+
+    /* Custom pastel checkbox styling */
+    .topic-checkbox {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 0.45rem;
+      border: 2px solid var(--accent-border, #C4B5FD);
+      background-color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.18s ease;
+    }
+    .topic-checkbox:hover {
+      background-color: var(--accent-soft, #F5F3FF);
+      transform: scale(1.06);
+    }
+    .topic-checkbox:checked {
+      background-color: var(--accent-strong, #8B5CF6);
+      border-color: var(--accent-strong, #8B5CF6);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='white'%3E%3Cpath fill-rule='evenodd' d='M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z' clip-rule='evenodd'/%3E%3C/svg%3E");
+      background-size: 80%;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Subtle scrollbar styling */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F5F0E6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8CBE8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #BFA8DB;
+    }
+
+    /* Toast animation */
+    @keyframes slideUp {
+      from { transform: translateY(100%) translateX(-50%); opacity: 0; }
+      to { transform: translateY(0) translateX(-50%); opacity: 1; }
+    }
+    .toast-enter {
+      animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-purple-200 selection:text-purple-900 pb-20">
+
+  <!-- Decorative Pastel Ambient Blobs -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10">
+    <div class="absolute -top-24 -left-24 w-96 h-96 bg-[#EDE4FF] rounded-full blur-3xl opacity-70"></div>
+    <div class="absolute top-1/4 -right-24 w-80 h-80 bg-[#FFE4EC] rounded-full blur-3xl opacity-60"></div>
+    <div class="absolute bottom-0 left-1/3 w-96 h-96 bg-[#E1F7EE] rounded-full blur-3xl opacity-60"></div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10">
+
+    <!-- Header Section -->
+    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-purple-100 shadow-sm text-xs font-semibold text-purple-600 mb-2">
+          <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+          NEET PG Preparation Tracker
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#2D2A3E]">
+          Subject &amp; Topic Checklist
+        </h1>
+        <p class="text-sm text-[#6B6680] mt-1">
+          Check off topics as you revise. Progress saves automatically in your browser.
+        </p>
+      </div>
+
+      <!-- Global Quick Actions -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="expandAllBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 text-[#4A4460] border border-purple-100 shadow-sm text-xs font-semibold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-purple-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          Expand All
+        </button>
+        <button id="collapseAllBtn" class="px-3.5 py-2 rounded-xl bg-white hover:bg-purple-50 text-[#4A4460] border border-purple-100 shadow-sm text-xs font-semibold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-purple-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 9V4.5M9 9H4.5M9 9L3.75 3.75M9 15v4.5M9 15H4.5M9 15l-5.25 5.25M15 9h4.5M15 9V4.5M15 9l5.25-5.25M15 15h4.5M15 15v4.5m0-4.5l5.25 5.25"/></svg>
+          Collapse All
+        </button>
+        <button id="resetAllBtn" class="px-3.5 py-2 rounded-xl bg-[#FFF0F3] hover:bg-[#FFE0E6] text-[#BE3455] border border-[#FFD1DC] shadow-sm text-xs font-semibold transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset All
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. Overall Progress Dashboard -->
+    <section class="bg-white/90 backdrop-blur-md rounded-3xl p-5 sm:p-6 shadow-[0_8px_30px_rgb(45,42,62,0.05)] border border-white mb-6">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-5">
+        <!-- Stat 1: Topics Completed -->
+        <div class="rounded-2xl p-4 bg-[#F5F0FF] border border-[#E7DAFF]">
+          <div class="text-xs font-semibold text-[#7C5CBF] mb-1">Topics Completed</div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="statCompletedTopics" class="text-2xl font-extrabold text-[#3E2B6B]">0</span>
+            <span id="statTotalTopics" class="text-xs font-medium text-[#7C5CBF]">/ 0</span>
+          </div>
+        </div>
+        <!-- Stat 2: Overall % -->
+        <div class="rounded-2xl p-4 bg-[#E6F8F0] border border-[#C6EFE0]">
+          <div class="text-xs font-semibold text-[#2E8B67] mb-1">Overall Progress</div>
+          <div id="statPercent" class="text-2xl font-extrabold text-[#1E5C45]">0%</div>
+        </div>
+        <!-- Stat 3: Total Questions -->
+        <div class="rounded-2xl p-4 bg-[#EBF5FF] border border-[#CFE7FF]">
+          <div class="text-xs font-semibold text-[#3B76B0] mb-1">Questions Available</div>
+          <div class="text-2xl font-extrabold text-[#1E4B78]">103,641</div>
+        </div>
+        <!-- Stat 4: Subjects Completed -->
+        <div class="rounded-2xl p-4 bg-[#FFF0EC] border border-[#FFDCD2]">
+          <div class="text-xs font-semibold text-[#C25E44] mb-1">Subjects Finished</div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="statSubjectsDone" class="text-2xl font-extrabold text-[#7D3624]">0</span>
+            <span class="text-xs font-medium text-[#C25E44]">/ 20</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Smooth Animated Overall Progress Bar -->
+      <div>
+        <div class="flex justify-between items-center text-xs font-semibold text-[#6B6680] mb-2">
+          <span>Overall Mastery Progress</span>
+          <span id="barLabel" class="text-[#7C5CBF]">0% Complete</span>
+        </div>
+        <div class="w-full h-3.5 bg-[#F3EEF8] rounded-full overflow-hidden p-0.5">
+          <div id="overallProgressBar" class="h-full rounded-full bg-gradient-to-r from-[#A78BFA] via-[#F472B6] to-[#34D399] transition-all duration-500 ease-out" style="width: 0%;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Search & Filter Bar -->
+    <section class="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between mb-6">
+      <!-- Search Input -->
+      <div class="relative flex-1 max-w-full md:max-w-md">
+        <svg class="w-4 h-4 text-[#9B95B0] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+        </svg>
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Search subject or topic name..."
+          class="w-full pl-10 pr-9 py-2.5 rounded-2xl bg-white border border-purple-100 shadow-sm text-sm text-[#2D2A3E] placeholder-[#9B95B0] focus:outline-none focus:ring-2 focus:ring-purple-300 transition"
+        />
+        <button id="clearSearchBtn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[#9B95B0] hover:text-[#4A4460] p-1" aria-label="Clear search">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Filter Tabs -->
+      <div id="filterTabs" class="flex items-center gap-1.5 bg-white/80 p-1.5 rounded-2xl border border-purple-100 shadow-sm overflow-x-auto">
+        <button data-filter="all" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-[#8B5CF6] text-white shadow-sm">
+          All (20)
+        </button>
+        <button data-filter="in-progress" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition text-[#6B6680] hover:bg-purple-50">
+          In Progress
+        </button>
+        <button data-filter="completed" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition text-[#6B6680] hover:bg-purple-50">
+          Completed
+        </button>
+        <button data-filter="not-started" class="filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition text-[#6B6680] hover:bg-purple-50">
+          Not Started
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Subjects Grid / Checklist Container -->
+    <main id="subjectsContainer" class="grid grid-cols-1 gap-4"></main>
+
+    <!-- Empty Search State -->
+    <div id="emptyState" class="hidden text-center py-16 bg-white/70 rounded-3xl border border-dashed border-purple-200">
+      <div class="text-4xl mb-3">📚</div>
+      <h3 class="text-base font-bold text-[#2D2A3E]">No matching subjects or topics</h3>
+      <p class="text-xs text-[#6B6680] mt-1">Try adjusting your search query or switching filter tabs.</p>
+    </div>
+
+  </div>
+
+  <!-- Undo Toast Notification -->
+  <div id="undoToast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#2D2A3E] text-white px-4 py-3 rounded-2xl shadow-xl flex items-center gap-4 text-xs sm:text-sm font-medium min-w-[260px] justify-between">
+    <span id="undoToastText">Action completed</span>
+    <button id="undoActionBtn" class="px-3 py-1 rounded-xl bg-[#A78BFA] hover:bg-[#8B5CF6] text-white font-semibold transition">
+      Undo
+    </button>
+  </div>
+
+  <!-- Custom Confirmation Modal (No native confirm/alert) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D2A3E]/40 backdrop-blur-sm">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-purple-100">
+      <h3 id="confirmTitle" class="text-lg font-bold text-[#2D2A3E]">Reset Progress?</h3>
+      <p id="confirmMessage" class="text-sm text-[#6B6680] mt-2 leading-relaxed">
+        Are you sure you want to uncheck these topics? You can still undo right after.
+      </p>
+      <div class="flex items-center justify-end gap-2 mt-6">
+        <button id="confirmCancelBtn" class="px-4 py-2 rounded-xl text-xs font-semibold text-[#6B6680] hover:bg-gray-100 transition">
+          Cancel
+        </button>
+        <button id="confirmProceedBtn" class="px-4 py-2 rounded-xl text-xs font-semibold bg-[#E11D48] hover:bg-[#BE123C] text-white shadow-sm transition">
+          Yes, Reset
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Soft pastel themes cycling across the 20 subjects
+    const PASTEL_THEMES = [
+      { name: 'lavender', bg: '#F6F2FF', border: '#E4D8FF', strong: '#8B5CF6', text: '#5B3FA8', badgeBg: '#EDE4FF', soft: '#FAF7FF' },
+      { name: 'blush',    bg: '#FFF2F6', border: '#FFD6E4', strong: '#EC4899', text: '#9D245D', badgeBg: '#FFE3EE', soft: '#FFF8FA' },
+      { name: 'mint',     bg: '#EEFAF5', border: '#C9EEDF', strong: '#10B981', text: '#0F6E4E', badgeBg: '#D8F5E9', soft: '#F5FCF9' },
+      { name: 'sky',      bg: '#EEF7FF', border: '#CCE5FF', strong: '#3B82F6', text: '#1D56A3', badgeBg: '#DCEEFF', soft: '#F6FAFF' },
+      { name: 'peach',    bg: '#FFF4EE', border: '#FFDAC7', strong: '#F97316', text: '#A84410', badgeBg: '#FFE6D9', soft: '#FFF9F6' }
+    ];
+
+    // Complete dataset of ALL 20 NEET PG Subjects and EVERY topic accurately
+    const SUBJECTS_DATA = [
+      {
+        id: 'skin',
+        name: 'Skin',
+        questions: 2080,
+        topics: [
+          'General', 'Fungal Infection', 'Dermatitis Erythema', 'Bacterial Infection of Skin',
+          'S.T.D.', 'Scabies', 'Erythmato-Squamous and Lichenoid Eruption', 'Acne',
+          'Alopecia', 'Pemphigus', 'Disorder of Pigmentation', 'Skin Cancer',
+          'Drugs', 'Pruritis', 'Misc.', 'Anatomy of Skin',
+          'Autoimmune Skin Disorders', 'Papulosquamous Disorders', 'Photosensitive Disorders',
+          'Skin Lesions And Disorders Of Pigmentation', 'Vesiculobullous (Blistering) Disorders'
+        ]
+      },
+      {
+        id: 'radiology',
+        name: 'Radiology',
+        questions: 2177,
+        topics: [
+          'Respiratory System', 'C.V.S.', 'G.I.T.', 'Genito Urinary System',
+          'Nervous System', 'Endocrine System', 'Skeletal System', 'Neoplasia',
+          'Radiotherapy', 'Misc.', 'Fundamentals In Radiology', 'Nuclear Medicine',
+          'Obstetrics And Gynaecology', 'Urogenital System'
+        ]
+      },
+      {
+        id: 'psychiatry',
+        name: 'Psychiatry',
+        questions: 3512,
+        topics: [
+          'Organic Mental Disorder', 'Substance Abuse', 'Schizophrenia', 'Mood Disorders',
+          'Neurotic Disorders', 'Disorders of Adult Personality', 'Sexual Disorders',
+          'Sleep Disorders', 'Mental Retardation', 'Child Psychiatry',
+          'Drugs & Other Biological Methods of Treatment', 'Psychoanalysis',
+          'Emergency Psychiatry', 'Misc.', 'Anxiety & Stress', 'Cognitive Development',
+          'Personality Disorders', 'Pharmacotherapy', 'Somatoform Disorders',
+          'Symptoms & Signs', 'Treatment'
+        ]
+      },
+      {
+        id: 'orthopaedics',
+        name: 'Orthopaedics',
+        questions: 3264,
+        topics: [
+          'General', 'Nervous System', 'Shoulder Injuries', 'Arm & Elbow Injuries',
+          'Forearm & Wrist Injuries', 'Hand Injuries', 'Hip Injuries', 'Thigh & Knee Injuries',
+          'Leg, Ankle & Foot Injuries', 'Spinal Injuries', 'Infection of Bones & Joints',
+          'Tuberculosis of Bone & Joints', 'Congenital Talips Eqino Varvs (C.T.E.V.)',
+          'Congenital Dislocation of Hip (C.D.H.)', 'Bone Tumour', 'Arthritis',
+          'Metabolic Bone Disease', 'Regional Disease', 'Misc.',
+          'Avascular Necrosis & Osteochondrosis', 'Bone', 'Complications In Orthopedics',
+          'Management In Orthopedics', 'Metastatic Bone Disease', 'Pediatric Orthopedics',
+          'Pelvis & Injuries', 'Peripheral Nerve Injuries', 'Skeletal Infections'
+        ]
+      },
+      {
+        id: 'forensic-medicine',
+        name: 'Forensic Medicine',
+        questions: 2055,
+        topics: [
+          'Law & Medicine', 'Identification', 'Autopsy & Burn', 'Injuries',
+          'Death and Investigations', 'Sexual Offenses', 'Forensic Psychiatry',
+          'Biological Materials & Stains', 'Toxicology', 'Misc.'
+        ]
+      },
+      {
+        id: 'anesthesia',
+        name: 'Anesthesia',
+        questions: 1199,
+        topics: [
+          'Local and Regional Anesthesia', 'General Anesthesia', 'Muscle Relaxant',
+          'Injuries', 'Misc.', 'Anaesthesia For Special Situations',
+          'Anaesthetic Equipments', 'Cardiopulmonary Resuscitation And Mechanical Ventilation',
+          'Complications Of Anaesthesia', 'Fundamental Concepts',
+          'Preoperative Assessment & Monitoring'
+        ]
+      },
+      {
+        id: 'surgery',
+        name: 'Surgery',
+        questions: 9863,
+        topics: [
+          'Wounds, Tissue Repair & Scars', 'Fluid & Electrolyte', 'Blood Transfusion',
+          'Shock', 'Infection', 'Transplantation', 'Plastic & Reconstructive Surgery',
+          'Burns', 'Arterial Disorders', 'Amputation', 'Venous Disorders',
+          'Lymphatic System', 'Trauma', 'Orthopedics', 'Nervous System',
+          'Cleft Lip & Palate', 'Maxillo Facial Injuries', 'Oral Cavity',
+          'Salivary Gland', 'E.N.T.', 'Neck', 'Parathyroid & Adrenal Glands',
+          'Thyroid Gland', 'Breast', 'Thorax', 'Lung', 'Heart & Pericardium',
+          'Oesophagus', 'Stomach & Duodenum', 'Liver', 'Spleen',
+          'Gall Bladder & Bile Ducts', 'Pancreas', 'Peritoneum',
+          'Small & Large Intestine', 'Intestinal Obstruction', 'Vermiform Appendix',
+          'Rectum', 'Anal Canal', 'Hernia', 'Urinary Tract', 'Kidney & Ureters',
+          'Urinary Bladder', 'Prostate & Seminal Vesicles', 'Urethra & Penis',
+          'Testis & Scrotum', 'Neoplasia', 'Misc.'
+        ]
+      },
+      {
+        id: 'pediatrics',
+        name: 'Pediatrics',
+        questions: 6369,
+        topics: [
+          'Growth, Development, and Behavior', 'Adolescence', 'Nutrition', 'Blood',
+          'Newborn Infant', 'Immunization', 'Infection', 'Fluid & Electrolyte',
+          'Gastro Intestinal System', 'C.V.S.', 'Respiratory System', 'Kidney',
+          'Central Nervous System', 'Musculo Skeletal Disorders', 'Endocrinology',
+          'Malignancies', 'Inborn Errors of Metabolism', 'Misc.', 'Childhood Tumors',
+          'Genetics And Genetic Disorders', 'Metabolic Disorders', 'Urinary Tract'
+        ]
+      },
+      {
+        id: 'ophthalmology',
+        name: 'Ophthalmology',
+        questions: 3625,
+        topics: [
+          'Anatomy', 'Elementary Optics', 'Errors of Refraction',
+          'Examination of the Eye', 'Conjuctiva', 'Cornea', 'Sclera',
+          'Uveal Tract', 'Glaucoma', 'Lens', 'Vitreous', 'Retina',
+          'Optic Nerve', 'Symptomatic Disturbance of Vision', 'Intra Ocular Tumour',
+          'Strabismus', 'Lid', 'Lacrimal Gland', 'Orbit', 'Systemic Disease',
+          'Nystagmus', 'Drugs', 'Misc.', 'Neuro-Ophthalmology',
+          'Ocular Motility', 'Ocular Trauma', 'Tumors'
+        ]
+      },
+      {
+        id: 'medicine',
+        name: 'Medicine',
+        questions: 13182,
+        topics: [
+          'Geriatric', 'Alteration of Body Temperature', 'Eye', 'E.N.T.', 'Skin',
+          'Spleen', 'Genetics', 'Nutrition', 'Oncology', 'Blood', 'Infection',
+          'C.V.S.', 'Respiratory', 'Kidney', 'G.I.T.', 'Pancreas',
+          'Immunology and Rheumatology', 'Endocrinology',
+          'Disorder of Metabolism & Connective Tissue', 'Gynae & OBS', 'C.N.S.',
+          'Psychiatry', 'Smoking', 'Alcohol', 'Toxicology', 'Drugs', 'Misc.',
+          'Fluid & Electrolyte'
+        ]
+      },
+      {
+        id: 'obstetrics',
+        name: 'Obstetrics',
+        questions: 4369,
+        topics: [
+          'Obstetrical Anatomy', 'Fetus Placenta & Fetal Membrane',
+          'Physiological changes during Pregnancy',
+          'Endocrinology in Relation to Reproduction', 'Diagnosis of Pregnancy',
+          'Fetal Skull and Maternal Pelvis',
+          'Antenatal Care & Assessment of Fetal Well Being', 'Normal Labour',
+          'Normal Puerperium', 'Abortion', 'Ecotopic Pregnancy',
+          'Gestational Trophoblastic Disease', 'Multiple Pregnancy',
+          'Hydramnios and Oligo Hydramnios', 'Hypertensive Disorders in Pregnancy',
+          'Antepartum Haemorrhage', 'Medical & Surgical Illness Complication Pregnancy',
+          'Gynaecological Disorders in Obs.', 'Preterm Labour & Interauterine Fetal Death',
+          'Pregnancy in Rh-negative Women', 'Contracted Pelvis', 'Trial of Labour',
+          'Abnormal Uterine Action', 'Malpresentation', 'Obstructed Labour',
+          'Complication of 3rd Stage of Labour', 'Injury to the Birth Canal',
+          'Abnormality of Puerperium', 'Fetus & New Born and their Diseases',
+          'Intrauterine Growth Retardation', 'Pharmacotherapeutic in Obstetrics',
+          'Induction of Labour', 'Operative Obs', 'Diagnosis in Obstetrics', 'Misc.'
+        ]
+      },
+      {
+        id: 'gynaecology',
+        name: 'Gynaecology',
+        questions: 3877,
+        topics: [
+          'Gynaecological Anatomy', 'Physiology & Histology',
+          'Gynaecological Diagnosis', 'Malformation of the Female Generative Organs',
+          'Sex Intersexuality', 'Vulva', 'Vagina',
+          'Sexually Transmitted Disease in the Female',
+          'Tuberculosis of the Genital Tract', 'Urinary System', 'Urinary Fistulas',
+          'Pathology of Conception', 'Contraceptives', 'Disorders in Menstruation',
+          'Choriocarcinoma', 'Prolapse', 'Fibromyoma of the Uterus',
+          'Carcinoma Cervix', 'Carcinoma Endometrium', 'Ovary', 'Carcinoma Ovary',
+          'Radiotherapy & Chemotherapy', 'Pharmacology in Gynaecology',
+          'Pelvic Inflammatory Disease', 'Endometriosis', 'Operative Gynaecology',
+          'Misc.'
+        ]
+      },
+      {
+        id: 'ent',
+        name: 'E.N.T',
+        questions: 3352,
+        topics: [
+          'Ear', 'Nose and PNS', 'Oral Cavity', 'Pharynx & Adenoids', 'Larynx',
+          'Esophagus', 'Operative Surgery', 'Misc.',
+          'Assessment of Vestibular Function', 'Benign Tumors',
+          'Facial Nerve And Its Disorders', 'Head & Neck Infections',
+          'Malignant Tumors', 'Tumors'
+        ]
+      },
+      {
+        id: 'spm',
+        name: 'Social & Preventive Medicine',
+        questions: 4868,
+        topics: [
+          'Biostatistics', 'Communicable Diseases', 'Concept of Health and Disease',
+          'Demography and Family Planning', 'Environment and Health', 'Epidemiology',
+          'Health Education & Health Planning', 'Health Programmes in India',
+          'Healthcare of the Community & International Health',
+          'Hospital waste, disaster management and occupational health', 'Misc.',
+          'Non-Communicable Diseases', 'Nutrition and Health',
+          'Obstetrics, Paediatrics and Geriatrics', 'Occupational Health',
+          'Screening for Disease', 'Social Science, Mental Health & Genetics'
+        ]
+      },
+      {
+        id: 'physiology',
+        name: 'Physiology',
+        questions: 5557,
+        topics: [
+          'General', 'Nervous System', 'Endocrinology metabolism', 'Thyroid',
+          'Pancreas', 'Adrenal', 'Calcium Metabolism', 'Pituitary', 'Sex Hormones',
+          'Misc.', 'G.I.T.', 'Heart, Circulation, and Blood', 'Respiratory System',
+          'Kidneys and Body Fluids', 'Endocrinology and Reproduction'
+        ]
+      },
+      {
+        id: 'pharmacology',
+        name: 'Pharmacology',
+        questions: 8160,
+        topics: [
+          'A.N.S.', 'ACE Inhibitors', 'Adverse Drug Effect', 'Anaesthesia',
+          'Anti-Cancer', 'Anti-Histaminics', 'Anti-Microbial', 'Asthma', 'C.N.S.',
+          'C.V.S.', 'Chelating Agent', 'D.O.C.', 'Diuretic', 'Endocrinology',
+          'G.I.T.', 'General Pharmacology', 'Hematology', 'Hypolipidemic',
+          'Immunomodulator', 'Misc.', 'Pregnancy', 'Prostaglandins', 'Skin',
+          'Vitamin'
+        ]
+      },
+      {
+        id: 'pathology',
+        name: 'Pathology',
+        questions: 7088,
+        topics: [
+          'Cellular Pathology', 'Inflammation & Repair', 'Hemodynamics', 'Genetics',
+          'Immunity', 'Neoplasia', 'Infectious Disease',
+          'Environment & Nutritional Pathology', 'Disease of Infancy & Childhood',
+          'Blood Vessels', 'C.V.S.', 'Blood', 'Respiration', 'Head & Neck',
+          'G.I.T.', 'Liver & Biliary Tract', 'Pancreas', 'Kidney',
+          'Male Genital Tract', 'Female Genital Tract', 'Breast', 'Endocrine',
+          'Skin', 'Osteology', 'Peripheral Nerve & Skeletal Muscles',
+          'Central Nervous System', 'Histo Pathology', 'Misc.', 'Urinary Tract'
+        ]
+      },
+      {
+        id: 'microbiology',
+        name: 'Micro-Biology',
+        questions: 6254,
+        topics: [
+          'General', 'Immunology', 'Bacteria', 'Virology', 'Parasitology',
+          'Mycology', 'Misc.'
+        ]
+      },
+      {
+        id: 'biochemistry',
+        name: 'Bio-Chemistry',
+        questions: 5492,
+        topics: [
+          'Structure & Function of Protein', 'Enzymes', 'Respiratory Chain',
+          'Carbohydrates', 'Lipids', 'Proteins and Amino Acids',
+          'Molecular Genetics', 'Membrane Structure & Function', 'Endocrinology',
+          'Vitamins and Minerals', 'Nutrition & Digestion', 'Misc.'
+        ]
+      },
+      {
+        id: 'anatomy',
+        name: 'Anatomy',
+        questions: 7093,
+        topics: [
+          'Abdomen & Pelvis', 'Embryology', 'General', 'Head & Neck', 'Histology',
+          'Joints', 'Lower Extremity', 'Misc.', 'Neuroanatomy', 'Thorax',
+          'Upper Extremity'
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'neet_pg_checklist_state_v1';
+
+    // App State
+    let checkedMap = loadState(); // { "subjectId::topicIndex": true }
+    let expandedSubjects = new Set(); // Track which cards are expanded
+    let currentFilter = 'all';
+    let searchQuery = '';
+    let undoSnapshot = null;
+    let undoTimer = null;
+    let pendingConfirmAction = null;
+
+    // Load saved state safely from localStorage
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        console.warn('Could not load saved checklist state:', e);
+        return {};
+      }
+    }
+
+    // Save current state to localStorage
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap));
+      } catch (e) {
+        console.warn('Could not save checklist state:', e);
+      }
+    }
+
+    // Helper: create unique key for a topic
+    function getTopicKey(subjectId, index) {
+      return `${subjectId}::${index}`;
+    }
+
+    // Calculate stats for a single subject
+    function getSubjectStats(subject) {
+      const total = subject.topics.length;
+      let done = 0;
+      subject.topics.forEach((_, idx) => {
+        if (checkedMap[getTopicKey(subject.id, idx)]) done++;
+      });
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+      const status = done === 0 ? 'not-started' : (done === total ? 'completed' : 'in-progress');
+      return { total, done, pct, status };
+    }
+
+    // Show Undo Toast
+    function showUndoToast(message, previousState) {
+      undoSnapshot = previousState;
+      const toast = document.getElementById('undoToast');
+      const text = document.getElementById('undoToastText');
+      text.textContent = message;
+      toast.classList.remove('hidden', 'toast-enter');
+      void toast.offsetWidth; // trigger reflow for animation
+      toast.classList.add('toast-enter');
+
+      clearTimeout(undoTimer);
+      undoTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        undoSnapshot = null;
+      }, 6000);
+    }
+
+    // Open Custom Confirmation Modal
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      pendingConfirmAction = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      pendingConfirmAction = null;
+    }
+
+    // Update Dashboard numbers & animated progress bar
+    function updateDashboard() {
+      let totalTopics = 0;
+      let completedTopics = 0;
+      let completedSubjects = 0;
+
+      SUBJECTS_DATA.forEach(subj => {
+        const stats = getSubjectStats(subj);
+        totalTopics += stats.total;
+        completedTopics += stats.done;
+        if (stats.status === 'completed') completedSubjects++;
+      });
+
+      const pct = totalTopics > 0 ? Math.round((completedTopics / totalTopics) * 100) : 0;
+
+      document.getElementById('statCompletedTopics').textContent = completedTopics.toLocaleString();
+      document.getElementById('statTotalTopics').textContent = `/ ${totalTopics.toLocaleString()}`;
+      document.getElementById('statPercent').textContent = `${pct}%`;
+      document.getElementById('statSubjectsDone').textContent = completedSubjects;
+      document.getElementById('barLabel').textContent = `${pct}% Complete`;
+      document.getElementById('overallProgressBar').style.width = `${pct}%`;
+    }
+
+    // Update filter tab button styles
+    function updateFilterTabUI() {
+      const counts = { all: SUBJECTS_DATA.length, 'in-progress': 0, completed: 0, 'not-started': 0 };
+      SUBJECTS_DATA.forEach(subj => {
+        counts[getSubjectStats(subj).status]++;
+      });
+
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const f = btn.dataset.filter;
+        const labelMap = {
+          'all': `All (${counts.all})`,
+          'in-progress': `In Progress (${counts['in-progress']})`,
+          'completed': `Completed (${counts.completed})`,
+          'not-started': `Not Started (${counts['not-started']})`
+        };
+        btn.textContent = labelMap[f];
+
+        if (f === currentFilter) {
+          btn.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition bg-[#8B5CF6] text-white shadow-sm';
+        } else {
+          btn.className = 'filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition text-[#6B6680] hover:bg-purple-50';
+        }
+      });
+    }
+
+    // Toggle a single topic checkbox
+    function toggleTopic(subjectId, topicIdx, topicName) {
+      const prev = { ...checkedMap };
+      const key = getTopicKey(subjectId, topicIdx);
+      const isNowChecked = !checkedMap[key];
+
+      if (isNowChecked) {
+        checkedMap[key] = true;
+      } else {
+        delete checkedMap[key];
+      }
+
+      saveState();
+      render();
+      showUndoToast(
+        isNowChecked ? `Checked "${topicName}"` : `Unchecked "${topicName}"`,
+        prev
+      );
+    }
+
+    // Mark all topics in a subject
+    function markAllInSubject(subject) {
+      const prev = { ...checkedMap };
+      subject.topics.forEach((_, idx) => {
+        checkedMap[getTopicKey(subject.id, idx)] = true;
+      });
+      saveState();
+      render();
+      showUndoToast(`Marked all topics in ${subject.name}`, prev);
+    }
+
+    // Unmark / Reset all topics in a subject
+    function unmarkAllInSubject(subject) {
+      const prev = { ...checkedMap };
+      subject.topics.forEach((_, idx) => {
+        delete checkedMap[getTopicKey(subject.id, idx)];
+      });
+      saveState();
+      render();
+      showUndoToast(`Reset ${subject.name}`, prev);
+    }
+
+    // Render all matching subject cards
+    function render() {
+      updateDashboard();
+      updateFilterTabUI();
+
+      const container = document.getElementById('subjectsContainer');
+      const emptyState = document.getElementById('emptyState');
+      const q = searchQuery.trim().toLowerCase();
+
+      container.innerHTML = '';
+      let visibleCount = 0;
+
+      SUBJECTS_DATA.forEach((subject, sIdx) => {
+        const theme = PASTEL_THEMES[sIdx % PASTEL_THEMES.length];
+        const stats = getSubjectStats(subject);
+
+        // Status filter check
+        if (currentFilter !== 'all' && stats.status !== currentFilter) return;
+
+        // Search filter check (matches subject name OR any topic name)
+        const subjectMatches = subject.name.toLowerCase().includes(q);
+        const matchingTopics = subject.topics
+          .map((name, idx) => ({ name, idx }))
+          .filter(t => !q || subjectMatches || t.name.toLowerCase().includes(q));
+
+        if (q && !subjectMatches && matchingTopics.length === 0) return;
+
+        visibleCount++;
+        const isExpanded = expandedSubjects.has(subject.id) || (q.length > 0 && !subjectMatches);
+
+        // Card Wrapper
+        const card = document.createElement('article');
+        card.className = 'rounded-3xl bg-white border shadow-[0_4px_20px_rgb(45,42,62,0.04)] overflow-hidden transition-shadow hover:shadow-[0_8px_28px_rgb(45,42,62,0.07)]';
+        card.style.borderColor = theme.border;
+        card.style.setProperty('--accent-border', theme.border);
+        card.style.setProperty('--accent-strong', theme.strong);
+        card.style.setProperty('--accent-soft', theme.soft);
+
+        // Header Button (Toggle Accordion)
+        const header = document.createElement('div');
+        header.className = 'p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer select-none transition-colors';
+        header.style.backgroundColor = isExpanded ? theme.bg : '#FFFFFF';
+        header.addEventListener('click', () => {
+          if (expandedSubjects.has(subject.id)) {
+            expandedSubjects.delete(subject.id);
+          } else {
+            expandedSubjects.add(subject.id);
+          }
+          render();
+        });
+
+        // Left side: Letter Avatar + Title + Q Badge
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-3.5 min-w-0';
+        left.innerHTML = `
+          <div class="w-11 h-11 rounded-2xl flex items-center justify-center font-extrabold text-base flex-shrink-0 shadow-sm"
+               style="background-color: ${theme.badgeBg}; color: ${theme.text};">
+            ${subject.name.charAt(0)}
+          </div>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold text-[#2D2A3E] truncate">${subject.name}</h2>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+                    style="background-color: ${theme.badgeBg}; color: ${theme.text};">
+                ${subject.questions.toLocaleString()} Qs
+              </span>
+              ${stats.status === 'completed' ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#D8F5E9] text-[#0F6E4E]">Done ✓</span>` : ''}
+            </div>
+            <div class="text-xs font-medium text-[#6B6680] mt-0.5">
+              ${stats.done}/${stats.total} topics • <span style="color: ${theme.text}; font-weight: 700;">${stats.pct}%</span>
+            </div>
+          </div>
+        `;
+
+        // Right side: Mini progress bar + chevron
+        const right = document.createElement('div');
+        right.className = 'flex items-center gap-3 sm:w-48 justify-end';
+        right.innerHTML = `
+          <div class="flex-1 h-2 rounded-full bg-[#F1ECF7] overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300"
+                 style="width: ${stats.pct}%; background-color: ${theme.strong};"></div>
+          </div>
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}"
+               style="background-color: ${theme.soft}; color: ${theme.text};">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+            </svg>
+          </div>
+        `;
+
+        header.appendChild(left);
+        header.appendChild(right);
+        card.appendChild(header);
+
+        // Collapsible Body
+        const contentWrap = document.createElement('div');
+        contentWrap.className = `accordion-content ${isExpanded ? 'open' : ''}`;
+
+        const inner = document.createElement('div');
+        inner.className = 'accordion-inner';
+
+        // Sub-toolbar: Mark All / Reset Subject
+        const subBar = document.createElement('div');
+        subBar.className = 'px-4 sm:px-5 py-2.5 border-t flex flex-wrap items-center justify-between gap-2 bg-[#FCFBFD]';
+        subBar.style.borderColor = theme.border;
+        subBar.innerHTML = `
+          <span class="text-xs font-medium text-[#6B6680]">
+            Showing ${matchingTopics.length} of ${subject.topics.length} topics
+          </span>
+          <div class="flex items-center gap-2">
+            <button data-action="mark-all" class="px-3 py-1 rounded-lg text-xs font-semibold transition hover:opacity-85"
+                    style="background-color: ${theme.badgeBg}; color: ${theme.text};">
+              Mark All
+            </button>
+            <button data-action="unmark-all" class="px-3 py-1 rounded-lg text-xs font-semibold bg-white border border-gray-200 text-[#6B6680] hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 transition">
+              Unmark All
+            </button>
+          </div>
+        `;
+
+        subBar.querySelector('[data-action="mark-all"]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          markAllInSubject(subject);
+        });
+        subBar.querySelector('[data-action="unmark-all"]').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (stats.done === 0) return;
+          openConfirmModal(
+            `Reset ${subject.name}?`,
+            `This will uncheck all ${stats.done} completed topics in ${subject.name}.`,
+            () => unmarkAllInSubject(subject)
+          );
+        });
+
+        inner.appendChild(subBar);
+
+        // Topics Grid
+        const grid = document.createElement('div');
+        grid.className = 'p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5';
+
+        matchingTopics.forEach(({ name, idx }) => {
+          const isChecked = !!checkedMap[getTopicKey(subject.id, idx)];
+          const label = document.createElement('label');
+          label.className = `flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-all ${
+            isChecked
+              ? 'bg-[#FBF9FE] border-transparent opacity-80'
+              : 'bg-white hover:bg-[#FCF9FF] border-[#F0EAF7]'
+          }`;
+
+          const checkbox = document.createElement('input');
+          checkbox.type = 'checkbox';
+          checkbox.className = 'topic-checkbox mt-0.5';
+          checkbox.checked = isChecked;
+          checkbox.addEventListener('change', () => toggleTopic(subject.id, idx, name));
+
+          const span = document.createElement('span');
+          span.className = `text-sm leading-snug select-none ${
+            isChecked ? 'line-through text-[#9A94AD]' : 'text-[#2D2A3E] font-medium'
+          }`;
+          span.textContent = name;
+
+          label.appendChild(checkbox);
+          label.appendChild(span);
+          grid.appendChild(label);
+        });
+
+        inner.appendChild(grid);
+        contentWrap.appendChild(inner);
+        card.appendChild(contentWrap);
+        container.appendChild(card);
+      });
+
+      emptyState.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    // Wire up Global Events
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchQuery);
+      render();
+    });
+
+    document.getElementById('clearSearchBtn').addEventListener('click', () => {
+      searchQuery = '';
+      const input = document.getElementById('searchInput');
+      input.value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      input.focus();
+      render();
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        render();
+      });
+    });
+
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      SUBJECTS_DATA.forEach(s => expandedSubjects.add(s.id));
+      render();
+    });
+
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      expandedSubjects.clear();
+      render();
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      const doneCount = Object.keys(checkedMap).length;
+      if (doneCount === 0) return;
+      openConfirmModal(
+        'Reset Entire Checklist?',
+        `This will uncheck all ${doneCount} completed topics across all 20 subjects.`,
+        () => {
+          const prev = { ...checkedMap };
+          checkedMap = {};
+          saveState();
+          render();
+          showUndoToast('Reset all progress', prev);
+        }
+      );
+    });
+
+    document.getElementById('undoActionBtn').addEventListener('click', () => {
+      if (!undoSnapshot) return;
+      checkedMap = undoSnapshot;
+      undoSnapshot = null;
+      clearTimeout(undoTimer);
+      document.getElementById('undoToast').classList.add('hidden');
+      saveState();
+      render();
+    });
+
+    document.getElementById('confirmCancelBtn').addEventListener('click', closeConfirmModal);
+    document.getElementById('confirmProceedBtn').addEventListener('click', () => {
+      if (pendingConfirmAction) pendingConfirmAction();
+      closeConfirmModal();
+    });
+
+    // Close modal when clicking backdrop
+    document.getElementById('confirmModal').addEventListener('click', (e) => {
+      if (e.target.id === 'confirmModal') closeConfirmModal();
+    });
+
+    // Initial render
+    render();
+  </script>
+</body>
+</html>
